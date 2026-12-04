@@ -140,10 +140,10 @@ const elliptic_curve<192> secp192k1 = {
 	0,
 	7
 };
-const elliptic_point<192, secp192k1> G192 = {
+const elliptic_point<192, secp192k1> G192(
 	number<192>("2085868495844844646614893806992518665848678947102354126538"),
 	number<192>("2382468881508860660891027295075685331576839467502487287057")
-};
+);
 
 const elliptic_curve<144> secp144k1 = {
 	number<144>("22300745198530623141535718272648361505978547"),
@@ -155,37 +155,64 @@ const elliptic_point<144, secp144k1> G144(
 	number<144>("3638976927397721983888962824392989218338499")
 );
 
-#define test(x) tmr.reset();\
-number<x> n = babystep_giantstep(P##x, Q##x, ord##x);\
-sum_bsgs += tmr.measure();\
-tmr.reset();\
-sum_rho+=tmr.measure();\
-if (P##x * n != Q##x)cout << "something wrong with BSGS\n";
+template<int key> auto base_point = Q12;
+template<int key> auto ord = 0;
+template<> auto base_point<8> = Q8;
+template<> auto ord<8> = ord8;
+template<> auto base_point<12> = Q12;
+template<> auto ord<12> = ord12;
+template<> auto base_point<16> = Q16;
+template<> auto ord<16> = ord16;
+template<> auto base_point<20> = Q20;
+template<> auto ord<20> = ord20;
+template<> auto base_point<24> = Q24;
+template<> auto ord<24> = ord24;
+template<> auto base_point<32> = Q32;
+template<> auto ord<32> = ord32;
+template<> auto base_point<40> = Q40;
+template<> auto ord<40> = ord40;
+template<> auto base_point<48> = Q48;
+template<> auto ord<48> = ord48;
+template<> auto base_point<64> = Q64;
+template<> auto ord<64> = ord64;
+template<> auto base_point<80> = Q80;
+template<> auto ord<80> = ord80;
+template<> auto base_point<96> = Q96;
+template<> auto ord<96> = ord96;
 
-#define tpl(x) Q##x, P##x, ord##x
-#define set(x) elliptic_point<x, secp##x##k1> P##x = Q##x * n
-#define num 12
+template<uint32_t len>
+inline void test_bsgs() {
+	number<len> n;
+	random_reset(n);
+	auto P = base_point<len> *n;
+	if (base_point<len> *babystep_giantstep(base_point<len>, P, ord<len>) != P)
+		error("!!!!!!!!!!!!!!");
+}
+
+template<uint32_t len>
+inline void test_rho() {
+	number<len> n;
+	random_reset(n);
+	auto P = base_point<len> *n;
+	if (base_point<len> * elliptic_rho(base_point<len>, P, ord<len>) != P)
+		error("!!!!!!!!!!!!!!");
+}
 
 int main(int argc, char* argv[]) {
 	ios_base::sync_with_stdio(false);
 	cin.tie(nullptr);	
 
-	const int M = 1;
+	const int M = 2000;
 
 	simple_timer tmr;
 	
 	ld sum_rho = 0, sum_bsgs = 0;
 	tmr.reset();
-	number<24> n;
-	for (int i = 0; i < M; ++i) {
-		random_reset(n);
-		//cout << n << endl;
-		//set(24);
-		elliptic_rho(tpl(24));
-	}
+	for (int i = 0; i < M; ++i)
+		test_bsgs<20>();
 	sum_bsgs += tmr.measure();
 	//cout << "rho hack time: " << sum_rho / M << "ms\n";
-	cout << "Rho hack time: " << sum_bsgs / M << "ms\n";
+	cout << "hack time: " << sum_bsgs / M << "ms\n";
 	
 	return 0;
 }
