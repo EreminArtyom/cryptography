@@ -59,7 +59,7 @@ const elliptic_curve<256> __w25519 = {
 template<uint32_t size, const elliptic_curve<size>& ec>
 class elliptic_point {
 public:
-	using bigtp = number<size * 2 + 52>; 
+	using bigtp = number<size * 2>; 
 	using numtp = number<size>;
 private:
 	numtp x, y, z;
@@ -80,7 +80,7 @@ public:
 	constexpr bool isinf() const {
 		return !z;
 	}
-	constexpr elliptic_point(numtp x, numtp y) : x(x % ec.brt), y(y % ec.brt), z(1) {
+	constexpr elliptic_point(numtp _x, numtp _y) : x(_x % ec.brt), y(_y % ec.brt), z(1) {
 		if (((bigtp(bigtp(x) * x % ec.brt) * x % ec.brt +
 			bigtp(x) * ec.A % ec.brt + ec.B
 			- bigtp(y) * y % ec.brt) % ec.brt))
@@ -88,8 +88,8 @@ public:
 		
 	}
 	constexpr bool operator==(const elliptic_point<size, ec>& oth) const {
-		return (bigtp(x) * oth.z - bigtp(z) * oth.x) % ec.brt == 0 &&
-			(bigtp(y) * oth.z - bigtp(z) * oth.y) % ec.brt == 0;
+		return (bigtp(x) * oth.z % ec.brt - bigtp(z) * oth.x % ec.brt) % ec.brt == 0 &&
+			(bigtp(y) * oth.z % ec.brt - bigtp(z) * oth.y % ec.brt) % ec.brt == 0;
 	}
 	constexpr elliptic_point operator-() const {
 		return make_point(x, -y, z);
@@ -124,7 +124,7 @@ public:
 			bigtp dx = (bigtp(z) * oth.x - bigtp(x) * oth.z) % ec.brt;
 			bigtp dx3 = dx * dx % ec.brt * dx % ec.brt;
 			bigtp dy = (bigtp(z) * oth.y - bigtp(y) * oth.z) % ec.brt;
-			bigtp sx = (bigtp(z) * oth.x + bigtp(x) * oth.z) % ec.brt;
+			bigtp sx = (bigtp(z) * oth.x % ec.brt + bigtp(x) * oth.z % ec.brt) % ec.brt;
 			bigtp prod = bigtp(oth.z) * z % ec.brt;
 			bigtp g = (dy * dy % ec.brt * prod % ec.brt - sx * dx % ec.brt * dx % ec.brt) % ec.brt;
 			return make_point(
