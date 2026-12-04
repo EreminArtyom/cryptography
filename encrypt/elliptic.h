@@ -88,8 +88,8 @@ public:
 		
 	}
 	constexpr bool operator==(const elliptic_point<size, ec>& oth) const {
-		return (bigtp(x) * oth.z % ec.brt - bigtp(z) * oth.x % ec.brt) % ec.brt == 0 &&
-			(bigtp(y) * oth.z % ec.brt - bigtp(z) * oth.y % ec.brt) % ec.brt == 0;
+		return bigtp(x) * oth.z % ec.brt == bigtp(z) * oth.x % ec.brt &&
+			bigtp(y) * oth.z % ec.brt == bigtp(z) * oth.y % ec.brt;
 	}
 	constexpr elliptic_point operator-() const {
 		return make_point(x, -y, z);
