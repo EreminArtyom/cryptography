@@ -9,7 +9,6 @@
 
 #pragma comment(lib, "bcrypt.lib")
 
-#ifndef _USE_GMP_NUMBERS
 #include <boost/multiprecision/cpp_int.hpp>
 template<uint32_t cnt, bool is_signed = true> using number = boost::multiprecision::number <
 	boost::multiprecision::cpp_int_backend <
@@ -27,15 +26,6 @@ using boost::multiprecision::multiply;
 using boost::multiprecision::cpp_int;
 using boost::multiprecision::sqrt;
 using namespace boost::multiprecision::literals;
-#else
-#include <boost/multiprecision/gmp.hpp>
-template<uint32_t cnt> using number = mpz_int;
-#endif
-
-//template<uint32_t s1, uint32_t s2>
-//constexpr number<s1 + s2> operator*(const number<s1>& A, const number<s2>& B) {
-//	return number<s1 + s2>(A) * B;
-//}
 
 
 template<uint32_t size>
@@ -118,17 +108,11 @@ template<uint32_t cnt>
 void random_reset(number<cnt>& num, uint32_t _bitcnt = cnt) {
 	uint64_t data[(cnt + 63) / 64] = {};
 	NTSTATUS status;
-#ifdef _USE_USUAL_RANDOM
-	PUCHAR ptr = (PUCHAR)data;
-	for (int i = 0; i < (_bitcnt + 7) / 8; ++i)
-		ptr[i] = rand() & 255;
-#else
 	do {
 		status = BCryptGenRandom(nullptr, (PUCHAR)data, 
 			(_bitcnt + 7) / 8,
 			BCRYPT_USE_SYSTEM_PREFERRED_RNG);
 	} while (!BCRYPT_SUCCESS(status));
-#endif
 	if (_bitcnt % 8)
 		((PUCHAR)(data))[_bitcnt / 8] &= (1u << _bitcnt % 8) - 1;
 	import_bits(num, data, data + (_bitcnt + 63) / 64, 64, false);
