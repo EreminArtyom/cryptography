@@ -15,8 +15,8 @@ number<size> get_hash(const elliptic_point<size, ec>& pt) {
 
 
 template<uint32_t size, const elliptic_curve<size>& ec>
-number<size> babystep_giantstep(const elliptic_point<size, ec>& A, 
-	const elliptic_point<size, ec>& B, const number<size>& n) {
+number<size + 1> babystep_giantstep(const elliptic_point<size, ec>& A, 
+	const elliptic_point<size, ec>& B, const number<size + 1>& n) {
 	// finds x such that A^x = B with 0 <= x < n
 
 	using _Elem = elliptic_point<size, ec>;
@@ -33,9 +33,9 @@ number<size> babystep_giantstep(const elliptic_point<size, ec>& A,
 		auto it = mp.find(get_hash(baby));
 		if (it != mp.end()) {
 			if (B == A * (it->second * m - j))
-				return number<size>(it->second * m - j);
+				return number<size + 1>(it->second * m - j);
 			else if (B == A * (-it->second * m - j))
-				return number<size>((number<size + 1>(n) * 2 - it->second * m - j) % n);
+				return number<size + 1>(( - it->second * m - j) % n);
 			else
 				error("something went wrong in BSGS");
 		}
