@@ -4,13 +4,13 @@
 #include <windows.h>
 #include <bcrypt.h>
 #include <string>
+#include "..\errors.h"
 
 void random_reset(std::string& str) {
-	NTSTATUS status;
-	do {
-		status = BCryptGenRandom(nullptr, (PUCHAR)str.data(),
+	NTSTATUS status = BCryptGenRandom(nullptr, (PUCHAR)str.data(),
 			str.size(), BCRYPT_USE_SYSTEM_PREFERRED_RNG);
-	} while (!BCRYPT_SUCCESS(status));
+	if(!BCRYPT_SUCCESS(status))
+		error("something went wrong in string random reset");
 }
 
 std::string operator^(const std::string& a, const std::string& b) {
