@@ -107,12 +107,11 @@ constexpr number<cnt3> fpowm(const number<cnt1>& a, number<cnt2> b, const Barret
 template<uint32_t cnt>
 void random_reset(number<cnt>& num, uint32_t _bitcnt = cnt) {
 	uint64_t data[(cnt + 63) / 64] = {};
-	NTSTATUS status;
-	do {
-		status = BCryptGenRandom(nullptr, (PUCHAR)data, 
+	NTSTATUS status = BCryptGenRandom(nullptr, (PUCHAR)data, 
 			(_bitcnt + 7) / 8,
 			BCRYPT_USE_SYSTEM_PREFERRED_RNG);
-	} while (!BCRYPT_SUCCESS(status));
+	if (!BCRYPT_SUCCESS(status))
+		error("something went wrong in number random reset");
 	if (_bitcnt % 8)
 		((PUCHAR)(data))[_bitcnt / 8] &= (1u << _bitcnt % 8) - 1;
 	import_bits(num, data, data + (_bitcnt + 63) / 64, 64, false);
