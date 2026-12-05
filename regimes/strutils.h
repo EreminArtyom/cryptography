@@ -23,5 +23,6 @@ std::string operator^(const std::string& a, const std::string& b) {
 }
 
 #undef min
+#undef max
 
 #endif // __strutils
